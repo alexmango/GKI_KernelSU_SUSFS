@@ -219,7 +219,18 @@ jobs:
         with:
           flavor: ${{ inputs.root_flavor }}
           commit: ${{ inputs.root_commit }}
-
+          
+      - name: Enable KPM for SukiSU-Ultra
+        if: inputs.root_flavor == 'sukisu-ultra'
+        shell: bash
+        working-directory: ${{ github.workspace }}/kernel/common
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'CONFIG_KPM=y' | \
+            python3 "${{ github.workspace }}/.github/scripts/append_fragment.py" - \
+              --dest wild_defconfig.fragment \
+              --label enable-kpm-for-sukisu-ultra
+              
       - name: Mark No Root build metadata
         if: inputs.root_flavor == 'none'
         uses: ./.github/actions/mark-no-root-build-metadata
